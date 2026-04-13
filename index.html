@@ -117,7 +117,93 @@
       backdrop-filter: blur(14px);
       border-radius: 14px;
       padding: 0.65rem 0.9rem;
-      transition: background 0.5s, border-color 0.5s;
+      transition: background 0.5s, border-color 0.5s, opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    @media (max-width: 600px) {
+      /* Compact horizontal pill — sits above avatar without overlapping */
+      .controls-panel {
+        top: 0.6rem;
+        right: 0.6rem;
+        flex-direction: row;
+        align-items: center;
+        padding: 0.38rem 0.65rem;
+        gap: 0.55rem;
+        border-radius: 50px;
+      }
+      .control-row {
+        gap: 0.35rem;
+      }
+      /* Hide text label, keep icon */
+      .control-label {
+        font-size: 0;
+      }
+      .control-label > span {
+        font-size: 1rem;
+      }
+      /* Divider between the two rows */
+      .control-row + .control-row {
+        border-left: 1px solid rgba(255, 255, 255, 0.2);
+        padding-left: 0.55rem;
+      }
+      body.light .control-row + .control-row {
+        border-left-color: rgba(0, 0, 0, 0.12);
+      }
+      /* Slightly smaller toggle */
+      .toggle-switch {
+        width: 38px;
+        height: 21px;
+      }
+      .toggle-thumb {
+        width: 14px;
+        height: 14px;
+      }
+      .toggle-switch input:checked ~ .toggle-thumb {
+        transform: translateX(17px);
+      }
+      /* Push content below the pill (~2.5rem tall) */
+      body {
+        padding-top: 4rem;
+      }
+    }
+
+    /* Extra-small screens (320px) — shrink pill further to prevent clipping */
+    @media (max-width: 380px) {
+      .controls-panel {
+        padding: 0.28rem 0.45rem;
+        gap: 0.3rem;
+      }
+      .control-row {
+        gap: 0.2rem;
+      }
+      .control-label > span {
+        font-size: 0.82rem;
+      }
+      .control-row + .control-row {
+        padding-left: 0.3rem;
+      }
+      .toggle-switch {
+        width: 30px;
+        height: 17px;
+      }
+      .toggle-track {
+        border-radius: 50px;
+      }
+      .toggle-thumb {
+        top: 2px;
+        left: 2px;
+        width: 11px;
+        height: 11px;
+      }
+      .toggle-switch input:checked ~ .toggle-thumb {
+        transform: translateX(13px);
+      }
+    }
+
+    .controls-panel.controls-scrolled {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-8px);
     }
 
     body.light .controls-panel {
@@ -596,6 +682,21 @@
 
     // Manual override via toggle
     motionBtn.addEventListener('change', () => applyReduceMotion(motionBtn.checked));
+
+    // ── Hide controls panel on mobile when scrolled past threshold ──
+    const controlsPanel = document.querySelector('.controls-panel');
+    const SCROLL_THRESHOLD = 80;
+
+    function updateControlsVisibility() {
+      if (window.innerWidth <= 600) {
+        controlsPanel.classList.toggle('controls-scrolled', window.scrollY > SCROLL_THRESHOLD);
+      } else {
+        controlsPanel.classList.remove('controls-scrolled');
+      }
+    }
+
+    window.addEventListener('scroll', updateControlsVisibility, { passive: true });
+    window.addEventListener('resize', updateControlsVisibility);
   </script>
 
 </body>
