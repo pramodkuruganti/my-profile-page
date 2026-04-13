@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pramod Kuruganti</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* ── Skip link (keyboard / screen reader navigation) ── */
+    .skip-link {
+      position: absolute;
+      top: -100%;
+      left: 1rem;
+      z-index: 999;
+      background: #4cc9f0;
+      color: #000;
+      font-weight: 700;
+      padding: 0.5rem 1rem;
+      border-radius: 0 0 8px 8px;
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: top 0.2s;
+    }
+    .skip-link:focus {
+      top: 0;
+    }
+
+    /* ── Focus styles ── */
+    :focus-visible {
+      outline: 2px solid #4cc9f0;
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    /* ── Visually hidden (for screen-reader-only text) ── */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ── Theme variables ── */
+    :root {
+      --orb-opacity: 0.15;
+      --bio-color: rgba(255, 255, 255, 0.75);
+      --toggle-bg: rgba(255, 255, 255, 0.12);
+      --toggle-border: rgba(255, 255, 255, 0.25);
+      --toggle-color: #fff;
+    }
+
+    body.light {
+      --orb-opacity: 0.12;
+      --bio-color: rgba(0, 0, 0, 0.65);
+      --toggle-bg: rgba(0, 0, 0, 0.08);
+      --toggle-border: rgba(0, 0, 0, 0.18);
+      --toggle-color: #333;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460, #533483);
+      background-size: 400% 400%;
+      background-attachment: fixed;
+      animation: gradientShift 8s ease infinite;
+      font-family: 'Poppins', sans-serif;
+      overflow-x: hidden;
+      transition: background 0.6s ease;
+      padding: 5rem 1.5rem 5rem;
+    }
+
+    body.light {
+      background: linear-gradient(135deg, #e0e7ff, #f0e6ff, #dbeafe, #fce7f3);
+      background-size: 400% 400%;
+      background-attachment: fixed;
+      animation: gradientShiftLight 8s ease infinite;
+    }
+
+    @keyframes gradientShift {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes gradientShiftLight {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* ── Controls panel (top-right) ── */
+    .controls-panel {
+      position: fixed;
+      top: 1.2rem;
+      right: 1.4rem;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(14px);
+      border-radius: 14px;
+      padding: 0.65rem 0.9rem;
+      transition: background 0.5s, border-color 0.5s;
+    }
+
+    body.light .controls-panel {
+      background: rgba(255, 255, 255, 0.5);
+      border-color: rgba(0, 0, 0, 0.1);
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.7rem;
+    }
+
+    .control-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.75);
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      transition: color 0.5s;
+      white-space: nowrap;
+    }
+
+    body.light .control-label {
+      color: rgba(0, 0, 0, 0.6);
+    }
+
+    .toggle-icon {
+      font-size: 0.9rem;
+      line-height: 1;
+      transition: transform 0.4s ease;
+    }
+
+    .control-row:hover .toggle-icon {
+      transform: rotate(15deg);
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 50px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      transition: background 0.4s, border-color 0.4s;
+    }
+
+    body.light .toggle-track {
+      background: rgba(0, 0, 0, 0.1);
+      border-color: rgba(0, 0, 0, 0.18);
+    }
+
+    /* Active track colour when checked */
+    .toggle-switch input:checked ~ .toggle-track {
+      background: rgba(76, 201, 240, 0.35);
+      border-color: rgba(76, 201, 240, 0.6);
+    }
+
+    .toggle-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.4s;
+    }
+
+    .toggle-switch input:checked ~ .toggle-thumb {
+      transform: translateX(20px);
+      background: #4cc9f0;
+    }
+
+    .container {
+      text-align: center;
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 860px;
+    }
+
+    /* Avatar */
+    .avatar {
+      width: clamp(100px, 18vw, 160px);
+      height: clamp(100px, 18vw, 160px);
+      border-radius: 50%;
+      background: linear-gradient(135deg, #f72585, #7209b7, #4361ee, #4cc9f0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 2rem;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: 2px;
+      box-shadow: 0 0 40px rgba(247, 37, 133, 0.4), 0 0 80px rgba(76, 201, 240, 0.2);
+      opacity: 0;
+      animation: fadeSlideDown 0.8s ease 0.1s forwards;
+    }
+
+    .name {
+      font-size: clamp(3rem, 10vw, 9rem);
+      font-weight: 900;
+      line-height: 1.2;
+      padding-bottom: 0.1em;
+      background: linear-gradient(90deg, #f72585, #7209b7, #3a0ca3, #4361ee, #4cc9f0, #f72585);
+      background-size: 300% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: fadeSlideUp 0.9s ease 0.4s both, shine 4s linear 1.3s infinite;
+      letter-spacing: -2px;
+      filter: drop-shadow(0 0 30px rgba(247, 37, 133, 0.4));
+    }
+
+    @keyframes shine {
+      0%   { background-position: 0% center; }
+      100% { background-position: 300% center; }
+    }
+
+    .bio {
+      margin: 1.8rem auto 0;
+      max-width: 540px;
+      font-size: clamp(0.85rem, 2vw, 1.05rem);
+      font-weight: 400;
+      color: var(--bio-color);
+      line-height: 1.8;
+      opacity: 0;
+      animation: fadeSlideUp 0.8s ease 1.2s forwards;
+      transition: color 0.5s ease;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Floating orbs in background */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: var(--orb-opacity);
+      animation: float 10s ease-in-out infinite;
+      transition: opacity 0.6s ease;
+    }
+
+    .orb-1 {
+      width: 400px; height: 400px;
+      background: #f72585;
+      top: -100px; left: -100px;
+      animation-delay: 0s;
+    }
+
+    .orb-2 {
+      width: 350px; height: 350px;
+      background: #4cc9f0;
+      bottom: -80px; right: -80px;
+      animation-delay: -4s;
+    }
+
+    .orb-3 {
+      width: 300px; height: 300px;
+      background: #7209b7;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      animation-delay: -2s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      33%       { transform: translate(30px, -30px) scale(1.05); }
+      66%       { transform: translate(-20px, 20px) scale(0.95); }
+    }
+
+    .orb-3 {
+      animation-name: floatCenter;
+    }
+
+    @keyframes floatCenter {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      33%       { transform: translate(calc(-50% + 30px), calc(-50% - 30px)) scale(1.05); }
+      66%       { transform: translate(calc(-50% - 20px), calc(-50% + 20px)) scale(0.95); }
+    }
+
+    /* ── Skills ── */
+    .skills-section {
+      margin-top: 4rem;
+      width: 100%;
+      opacity: 0;
+      animation: fadeSlideUp 0.8s ease 1.5s forwards;
+    }
+
+    .skills-heading {
+      font-size: clamp(1.4rem, 4vw, 2rem);
+      font-weight: 900;
+      background: linear-gradient(90deg, #f72585, #7209b7, #4361ee, #4cc9f0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1.8rem;
+      letter-spacing: -0.5px;
+    }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 0.9rem;
+      list-style: none;
+      padding: 0;
+    }
+
+    .skill-card {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(10px);
+      border-radius: 14px;
+      padding: 0.85rem 1.1rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.88);
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-align: left;
+      transition: transform 0.2s ease, opacity 0.2s ease, background 0.2s ease, border-color 0.5s, color 0.5s;
+    }
+
+    .skills-grid:hover .skill-card {
+      opacity: 0.5;
+    }
+
+    .skill-card:hover {
+      transform: scale(1.1);
+      opacity: 1 !important;
+      background: rgba(255, 255, 255, 0.13);
+    }
+
+    body.light .skill-card {
+      background: rgba(255, 255, 255, 0.55);
+      border-color: rgba(0, 0, 0, 0.1);
+      color: rgba(0, 0, 0, 0.75);
+    }
+
+    body.light .skill-card:hover {
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .skill-card .emoji {
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1.5rem;
+      padding: 0.75rem 1.5rem;
+      background: rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.5);
+      transition: background 0.5s, border-color 0.5s, color 0.5s;
+    }
+
+    body.light .footer {
+      background: rgba(255, 255, 255, 0.35);
+      border-top-color: rgba(0, 0, 0, 0.08);
+      color: rgba(0, 0, 0, 0.45);
+    }
+
+    .footer .divider {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.5;
+    }
+
+    /* ── Reduced motion (system preference OR in-page toggle) ── */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .avatar, .name, .bio, .skills-section {
+        opacity: 1 !important;
+      }
+    }
+
+    body.reduce-motion *,
+    body.reduce-motion *::before,
+    body.reduce-motion *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+
+    body.reduce-motion .avatar,
+    body.reduce-motion .name,
+    body.reduce-motion .bio,
+    body.reduce-motion .skills-section {
+      opacity: 1 !important;
+    }
+
+    /* Keep skill card hover readable even in reduce-motion mode */
+    body.reduce-motion .skill-card:hover {
+      transform: scale(1.1);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Skip navigation for keyboard users -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Display preference controls -->
+  <div class="controls-panel" role="group" aria-label="Display preferences">
+
+    <!-- Dark / light mode -->
+    <div class="control-row">
+      <span class="control-label">
+        <span class="toggle-icon" id="toggleIcon" aria-hidden="true">🌙</span>
+        Theme
+      </span>
+      <label class="toggle-switch">
+        <input
+          type="checkbox"
+          id="toggleBtn"
+          role="switch"
+          aria-checked="false"
+          aria-label="Switch to light mode"
+        >
+        <span class="toggle-track" aria-hidden="true"></span>
+        <span class="toggle-thumb" aria-hidden="true"></span>
+      </label>
+    </div>
+
+    <!-- Reduce motion -->
+    <div class="control-row">
+      <span class="control-label">
+        <span aria-hidden="true">✦</span>
+        Reduce motion
+      </span>
+      <label class="toggle-switch">
+        <input
+          type="checkbox"
+          id="motionBtn"
+          role="switch"
+          aria-checked="false"
+          aria-label="Enable reduced motion"
+        >
+        <span class="toggle-track" aria-hidden="true"></span>
+        <span class="toggle-thumb" aria-hidden="true"></span>
+      </label>
+    </div>
+
+  </div>
+
+  <!-- Decorative background orbs, hidden from assistive technology -->
+  <div class="orb orb-1" aria-hidden="true"></div>
+  <div class="orb orb-2" aria-hidden="true"></div>
+  <div class="orb orb-3" aria-hidden="true"></div>
+
+  <!-- Live region announces theme changes to screen readers -->
+  <div id="theme-announce" role="status" aria-live="polite" class="sr-only"></div>
+
+  <main id="main-content" class="container">
+
+    <!-- Profile header -->
+    <header>
+      <div
+        class="avatar"
+        role="img"
+        aria-label="Profile picture placeholder showing initials PK for Pramod Kuruganti"
+      >PK</div>
+      <h1 class="name">Pramod<br aria-hidden="true">Kuruganti</h1>
+      <p class="bio">
+        Passionate builder and problem-solver with a love for clean code,
+        elegant design, and turning ideas into reality. Always curious,
+        always learning.
+      </p>
+    </header>
+
+    <!-- Skills section -->
+    <section class="skills-section" aria-labelledby="skills-heading">
+      <h2 class="skills-heading" id="skills-heading">My Skills</h2>
+      <ul class="skills-grid" role="list">
+        <li class="skill-card"><span class="emoji" aria-hidden="true">🤝</span> Customer &amp; Consumer Interactions &amp; Gathering User Feedback</li>
+        <li class="skill-card"><span class="emoji" aria-hidden="true">💡</span> Feature Definition</li>
+        <li class="skill-card"><span class="emoji" aria-hidden="true">🎯</span> Feature Prioritization</li>
+        <li class="skill-card"><span class="emoji" aria-hidden="true">📋</span> Project Management</li>
+        <li class="skill-card"><span class="emoji" aria-hidden="true">✅</span> Delivery &amp; Signoffs from Internal and External Stakeholders</li>
+        <li class="skill-card"><span class="emoji" aria-hidden="true">🗺️</span> Roadmap Management</li>
+        <li class="skill-card"><span class="emoji" aria-hidden="true">🚀</span> Product Strategy</li>
+        <li class="skill-card"><span class="emoji" aria-hidden="true">⚡</span> Vibe Coding</li>
+        <li class="skill-card"><span class="emoji" aria-hidden="true">🎨</span> UX — Wireframe, Figma &amp; Sketching</li>
+        <li class="skill-card"><span class="emoji" aria-hidden="true">🧭</span> User Journey Mapping</li>
+        <li class="skill-card"><span class="emoji" aria-hidden="true">💰</span> Product P&amp;L Handling</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <span>&#169; Pramod Kuruganti, 2026</span>
+    <span class="divider" aria-hidden="true"></span>
+    <span>Vibe coded with Claude Code</span>
+  </footer>
+
+  <script>
+    // ── Theme toggle ──
+    const themeBtn  = document.getElementById('toggleBtn');
+    const themeIcon = document.getElementById('toggleIcon');
+    const announce  = document.getElementById('theme-announce');
+
+    themeBtn.addEventListener('change', () => {
+      const isLight = themeBtn.checked;
+      document.body.classList.toggle('light', isLight);
+      themeIcon.textContent = isLight ? '☀️' : '🌙';
+      themeBtn.setAttribute('aria-checked', String(isLight));
+      themeBtn.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
+      announce.textContent = isLight ? 'Light mode enabled' : 'Dark mode enabled';
+    });
+
+    // ── Reduce motion toggle ──
+    const motionBtn = document.getElementById('motionBtn');
+
+    function applyReduceMotion(reduce) {
+      document.body.classList.toggle('reduce-motion', reduce);
+      motionBtn.checked = reduce;
+      motionBtn.setAttribute('aria-checked', String(reduce));
+      motionBtn.setAttribute('aria-label', reduce ? 'Disable reduced motion' : 'Enable reduced motion');
+      announce.textContent = reduce ? 'Reduced motion enabled' : 'Full motion enabled';
+    }
+
+    // Initialise from system preference
+    const systemPref = window.matchMedia('(prefers-reduced-motion: reduce)');
+    applyReduceMotion(systemPref.matches);
+
+    // Keep in sync if the system setting changes while the page is open
+    systemPref.addEventListener('change', e => applyReduceMotion(e.matches));
+
+    // Manual override via toggle
+    motionBtn.addEventListener('change', () => applyReduceMotion(motionBtn.checked));
+  </script>
+
+</body>
+</html>
